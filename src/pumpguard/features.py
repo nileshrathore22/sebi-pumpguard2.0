@@ -19,18 +19,29 @@ def build_features(frame: pd.DataFrame, min_history: int = 60) -> pd.DataFrame:
     prior_turnover = (close * volume).shift(1).rolling(20, min_periods=20).mean()
     prior_range = (x["high"] - x["low"]).shift(1).rolling(20, min_periods=20).mean()
     out = pd.DataFrame(index=x.index)
-    out["volume_z20"] = (volume - prior_vol_mean) / prior_vol_std.replace(0, np.nan)
+    vol_scale20 = prior_vol_std.mask(prior_vol_std == 0, prior_vol_mean.abs().clip(lower=1))
+    out["volume_z20"] = (volume - prior_vol_mean) / vol_scale20
     for w in FEATURE_WINDOWS:
         out[f"return_{w}"] = close / close.shift(w) - 1
-    out["volume_price_divergence"] = out["volume_z20"] - out["return_5"].rolling(20, min_periods=10).mean() / out["return_5"].rolling(20, min_periods=10).std(ddof=0).replace(0, np.nan)
-    out["range_expansion"] = (x["high"] - x["low"]) / prior_range.replace(0, np.nan)
-    out["turnover_spike"] = (close * volume) / prior_turnover.replace(0, np.nan)
+    ret5_mean = out["return_5"].rolling(20, min_periods=10).mean()
+    ret5_std = out["return_5"].rolling(20, min_periods=10).std(ddof=0)
+    ret5_scale = ret5_std.mask(ret5_std == 0, 1.0)
+    out["volume_price_divergence"] = out["volume_z20"] - ret5_mean / ret5_scale
+    daily_range = x["high"] - x["low"]
+    range_scale = prior_range.mask(prior_range == 0, 1.0)
+    out["range_expansion"] = daily_range / range_scale
+    turnover_scale = prior_turnover.mask(prior_turnover == 0, 1.0)
+    out["turnover_spike"] = (close * volume) / turnover_scale
     out["price_acceleration"] = out["return_5"] - out["return_5"].shift(5)
-    out["near_circuit_proxy"] = (close - x["low"]) / (x["high"] - x["low"]).replace(0, np.nan)
+    out["near_circuit_proxy"] = (close - x["low"]) / daily_range.replace(0, np.nan)
+    out.loc[daily_range == 0, "near_circuit_proxy"] = 0.5
     up = (close > close.shift(1)).astype(int)
     groups = (up == 0).cumsum()
     out["consecutive_up_days"] = up.groupby(groups).cumsum().astype(float)
-    out["volume_z5"] = (volume - volume.shift(1).rolling(5, min_periods=5).mean()) / volume.shift(1).rolling(5, min_periods=5).std(ddof=0).replace(0, np.nan)
+    prior_vol5_mean = volume.shift(1).rolling(5, min_periods=5).mean()
+    prior_vol5_std = volume.shift(1).rolling(5, min_periods=5).std(ddof=0)
+    vol_scale5 = prior_vol5_std.mask(prior_vol5_std == 0, prior_vol5_mean.abs().clip(lower=1))
+    out["volume_z5"] = (volume - prior_vol5_mean) / vol_scale5
     out.insert(0, "date", pd.to_datetime(x["date"]).values)
     return out.replace([np.inf, -np.inf], np.nan)
 

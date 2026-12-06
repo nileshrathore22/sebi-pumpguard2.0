@@ -1,0 +1,275 @@
+{
+  "run_date": "2026-12-06",
+  "model_version": "iforest-walk-forward-v3-e21-calendar",
+  "data_source": "BSE official equity bhavcopy daily archive; raw, unadjusted OHLCV; market sessions from the liquid-universe date calendar",
+  "data_path": "data/bhavcopy/bse_case_history.csv",
+  "data_sha256": "70cb8ebf54c5250c09a300a931d803c12bf01aa26d346e7a8f82c253c0bce494",
+  "observed_case_rows_by_symbol": {
+    "DARSHANORNA": 889,
+    "SHARPLINE": 96,
+    "UNISON": 481
+  },
+  "primary_score_cutoff": 99.0,
+  "training_embargo_sessions": 21,
+  "rule_baseline_cutoff": 3,
+  "case_rows": [
+    {
+      "case_id": "darshan-orna-2019",
+      "company": "Darshan Orna Limited",
+      "symbol": "DARSHANORNA",
+      "window_start": "2019-01-07",
+      "window_end": "2019-01-31",
+      "observed_rows_before_window": 113,
+      "calendar_sessions_before_window": 249,
+      "pre_window_60_calendar_sessions": 60,
+      "pre_window_60_observed_rows": 22,
+      "pre_window_60_coverage_pct": 36.7,
+      "pre_window_60_zero_volume_or_missing_sessions": 38,
+      "observed_case_rows": 19,
+      "case_window_calendar_sessions": 19,
+      "case_window_observed_rows": 19,
+      "case_window_coverage_pct": 100.0,
+      "case_window_zero_volume_or_missing_sessions": 0,
+      "scoreable_case_rows": 19,
+      "eligible_at_window_start": true,
+      "peak_score": 97.22,
+      "peak_score_date": "2019-01-07",
+      "first_alert_date": null,
+      "alert_days_in_window": 0,
+      "case_detected": false
+    },
+    {
+      "case_id": "unison-metals-2021",
+      "company": "Unison Metals Limited",
+      "symbol": "UNISON",
+      "window_start": "2021-12-06",
+      "window_end": "2021-12-31",
+      "observed_rows_before_window": 305,
+      "calendar_sessions_before_window": 957,
+      "pre_window_60_calendar_sessions": 60,
+      "pre_window_60_observed_rows": 60,
+      "pre_window_60_coverage_pct": 100.0,
+      "pre_window_60_zero_volume_or_missing_sessions": 0,
+      "observed_case_rows": 19,
+      "case_window_calendar_sessions": 20,
+      "case_window_observed_rows": 19,
+      "case_window_coverage_pct": 95.0,
+      "case_window_zero_volume_or_missing_sessions": 1,
+      "scoreable_case_rows": 20,
+      "eligible_at_window_start": true,
+      "peak_score": 86.89,
+      "peak_score_date": "2021-12-16",
+      "first_alert_date": null,
+      "alert_days_in_window": 0,
+      "case_detected": false
+    },
+    {
+      "case_id": "sharpline-broadcast-2022",
+      "company": "Sharpline Broadcast Limited",
+      "symbol": "SHARPLINE",
+      "window_start": "2022-04-12",
+      "window_end": "2022-08-19",
+      "observed_rows_before_window": 7,
+      "calendar_sessions_before_window": 19,
+      "pre_window_60_calendar_sessions": 19,
+      "pre_window_60_observed_rows": 7,
+      "pre_window_60_coverage_pct": 36.8,
+      "pre_window_60_zero_volume_or_missing_sessions": 12,
+      "observed_case_rows": 89,
+      "case_window_calendar_sessions": 89,
+      "case_window_observed_rows": 89,
+      "case_window_coverage_pct": 100.0,
+      "case_window_zero_volume_or_missing_sessions": 0,
+      "scoreable_case_rows": 0,
+      "eligible_at_window_start": false,
+      "peak_score": null,
+      "peak_score_date": null,
+      "first_alert_date": null,
+      "alert_days_in_window": 0,
+      "case_detected": false
+    }
+  ],
+  "primary_metrics": {
+    "evaluation_unit": "BSE market sessions for the two eligible case stocks; all sessions in each supplied event window are positive, and all other observed sessions in those same stocks are treated as non-event days",
+    "matched_control_case_precision": "unavailable: the supplied report did not identify matched-control symbols or windows",
+    "isolation_forest_at_fixed_score_99": {
+      "tp_stock_days": 0,
+      "fp_stock_days": 18,
+      "fn_stock_days": 39,
+      "precision": 0.0,
+      "precision_wilson_95": [
+        0.0,
+        0.17587922364665765
+      ],
+      "recall": 0.0,
+      "recall_wilson_95": [
+        0.0,
+        0.08966685370757141
+      ],
+      "f1": 0.0,
+      "event_days_scored": 39,
+      "non_event_stock_days_scored": 1958,
+      "non_window_flags_per_1000_observed_stock_days": 9.19305413687436,
+      "daily_stock_days": 1997
+    },
+    "rule_composite_at_fixed_score_3_of_4": {
+      "tp_stock_days": 9,
+      "fp_stock_days": 48,
+      "fn_stock_days": 30,
+      "precision": 0.15789473684210525,
+      "precision_wilson_95": [
+        0.0853579597035527,
+        0.2736317694063802
+      ],
+      "recall": 0.23076923076923078,
+      "recall_wilson_95": [
+        0.1264580412514285,
+        0.3833625722834177
+      ],
+      "f1": 0.18749999999999997,
+      "event_days_scored": 39,
+      "non_event_stock_days_scored": 1958,
+      "non_window_flags_per_1000_observed_stock_days": 24.514811031664966,
+      "daily_stock_days": 1997
+    },
+    "isolation_forest_at_fixed_score_95_exploratory": {
+      "tp_stock_days": 1,
+      "fp_stock_days": 62,
+      "fn_stock_days": 38,
+      "precision": 0.015873015873015872,
+      "precision_wilson_95": [
+        0.002807494213869277,
+        0.08458525459438397
+      ],
+      "recall": 0.02564102564102564,
+      "recall_wilson_95": [
+        0.004540703100990098,
+        0.13180990169850076
+      ],
+      "f1": 0.0196078431372549,
+      "event_days_scored": 39,
+      "non_event_stock_days_scored": 1958,
+      "non_window_flags_per_1000_observed_stock_days": 31.66496424923391,
+      "daily_stock_days": 1997
+    },
+    "eligible_event_case_recall": {
+      "detected_cases": 0,
+      "eligible_cases": 2,
+      "recall": 0.0,
+      "wilson_95": [
+        0.0,
+        0.6576197724933469
+      ]
+    }
+  },
+  "embargo_sensitivity": {
+    "21_session_embargo": {
+      "tp_stock_days": 0,
+      "fp_stock_days": 18,
+      "fn_stock_days": 39,
+      "precision": 0.0,
+      "precision_wilson_95": [
+        0.0,
+        0.17587922364665765
+      ],
+      "recall": 0.0,
+      "recall_wilson_95": [
+        0.0,
+        0.08966685370757141
+      ],
+      "f1": 0.0,
+      "event_days_scored": 39,
+      "non_event_stock_days_scored": 1958,
+      "non_window_flags_per_1000_observed_stock_days": 9.19305413687436,
+      "daily_stock_days": 1997
+    },
+    "no_embargo": {
+      "tp_stock_days": 0,
+      "fp_stock_days": 13,
+      "fn_stock_days": 39,
+      "precision": 0.0,
+      "precision_wilson_95": [
+        0.0,
+        0.22809537235419838
+      ],
+      "recall": 0.0,
+      "recall_wilson_95": [
+        0.0,
+        0.08966685370757141
+      ],
+      "f1": 0.0,
+      "event_days_scored": 39,
+      "non_event_stock_days_scored": 2000,
+      "non_window_flags_per_1000_observed_stock_days": 6.5,
+      "daily_stock_days": 2039
+    }
+  },
+  "sharpline_exploratory": {
+    "case_id": "sharpline-broadcast-2022",
+    "company": "Sharpline Broadcast Limited",
+    "symbol": "SHARPLINE",
+    "window_start": "2022-04-12",
+    "window_end": "2022-08-19",
+    "observed_rows_before_window": 7,
+    "calendar_sessions_before_window": 19,
+    "pre_window_60_calendar_sessions": 19,
+    "pre_window_60_observed_rows": 7,
+    "pre_window_60_coverage_pct": 36.8,
+    "pre_window_60_zero_volume_or_missing_sessions": 12,
+    "observed_case_rows": 89,
+    "case_window_calendar_sessions": 89,
+    "case_window_observed_rows": 89,
+    "case_window_coverage_pct": 100.0,
+    "case_window_zero_volume_or_missing_sessions": 0,
+    "scoreable_case_rows": 0,
+    "eligible_at_window_start": false,
+    "peak_score": null,
+    "peak_score_date": null,
+    "first_alert_date": null,
+    "alert_days_in_window": 0,
+    "case_detected": false
+  },
+  "scope_note": "Case dates and windows are those transcribed in the supplied report. Case prices were reconciled against the report's stated order values. BSE dates without a scrip row are represented as zero-volume sessions with a carried-forward close, using the liquid-universe market-session calendar. The report does not include matched-control identifiers. Daily precision and false-alert counts treat observations outside the stated event windows as non-event days and must not be represented as regulator-validated pump-and-dump detection performance.",
+  "reconciliation": [
+    {
+      "symbol": "DARSHANORNA",
+      "date": "2019-01-07",
+      "field": "close",
+      "order_value_transcribed_from_report": 100.5,
+      "official_bse_bhavcopy_value": 100.5,
+      "match": true
+    },
+    {
+      "symbol": "DARSHANORNA",
+      "date": "2019-01-31",
+      "field": "close",
+      "order_value_transcribed_from_report": 111.6,
+      "official_bse_bhavcopy_value": 111.6,
+      "match": true
+    },
+    {
+      "symbol": "DARSHANORNA",
+      "date": "2019-01-07",
+      "field": "volume",
+      "order_value_transcribed_from_report": 582053,
+      "official_bse_bhavcopy_value": 582053.0,
+      "match": true
+    },
+    {
+      "symbol": "DARSHANORNA",
+      "date": "2019-01-08",
+      "field": "volume",
+      "order_value_transcribed_from_report": 413479,
+      "official_bse_bhavcopy_value": 413479.0,
+      "match": true
+    },
+    {
+      "symbol": "UNISON",
+      "date": "2021-12-31",
+      "field": "close",
+      "order_value_transcribed_from_report": 53.85,
+      "official_bse_bhavcopy_value": 53.85,
+      "match": true
+    }
+  ]
+}

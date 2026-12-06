@@ -44,6 +44,9 @@ def parse_bhavcopy(path: str | Path, symbol: str) -> pd.DataFrame:
 
 
 def load_local_bhavcopies(directory: str | Path, symbol: str) -> pd.DataFrame:
+    canonical = Path(directory) / "bse_case_history.csv"
+    if canonical.exists():
+        return parse_bhavcopy(canonical, symbol).drop_duplicates("date").sort_values("date")
     files = sorted(Path(directory).glob("*.csv"))
     frames = []
     for path in files:

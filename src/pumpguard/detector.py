@@ -5,24 +5,28 @@ from sklearn.ensemble import IsolationForest
 
 from pumpguard.features import FEATURE_COLUMNS
 
-MODEL_VERSION = "iforest-walk-forward-v1"
+MODEL_VERSION = "iforest-walk-forward-v3-e21-calendar"
 
 
 def score_walk_forward(features: pd.DataFrame, seed: int = 42, min_train: int = 60,
-                       train_window: int = 504, calibration_window: int = 1000) -> pd.DataFrame:
+                       train_window: int = 504, calibration_window: int = 1000,
+                       embargo: int = 21) -> pd.DataFrame:
     usable = features.dropna(subset=FEATURE_COLUMNS).reset_index(drop=True)
     rows = []
     raw_history: list[float] = []
     model = None
     fit_month = None
     for i, row in usable.iterrows():
-        if i < min_train:
+        train_end = i - embargo
+        if train_end < min_train:
             continue
         month = pd.Timestamp(row["date"]).strftime("%Y-%m")
         if month != fit_month:
-            start = max(0, i - train_window)
-            train = usable.loc[start:i - 1, FEATURE_COLUMNS]
-            model = IsolationForest(n_estimators=100, contamination="auto", random_state=seed, n_jobs=-1)
+            start = max(0, train_end - train_window)
+            train = usable.loc[start:train_end - 1, FEATURE_COLUMNS]
+            # One worker keeps repeated walk-forward refits quiet and reproducible
+            # on systems with constrained or nonstandard parallel runtimes.
+            model = IsolationForest(n_estimators=100, contamination="auto", random_state=seed, n_jobs=1)
             model.fit(train)
             fit_month = month
         assert model is not None

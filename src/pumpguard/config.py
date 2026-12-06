@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     admin_api_key: str = "change-me"
     model_seed: int = 42
     min_history: int = 60
+    model_embargo: int = 21
     alert_rate_budget: float = 0.01
     data_start: str = "2018-01-01"
     openai_api_key: str = ""

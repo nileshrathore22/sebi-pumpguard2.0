@@ -4,6 +4,10 @@ from math import sqrt
 def wilson_interval(successes: int, trials: int, z: float = 1.959963984540054) -> tuple[float, float]:
     if trials == 0:
         return (0.0, 1.0)
+    if successes == 0:
+        return (0.0, z * z / (trials + z * z))
+    if successes == trials:
+        return (trials / (trials + z * z), 1.0)
     p = successes / trials
     den = 1 + z * z / trials
     center = (p + z * z / (2 * trials)) / den

@@ -1,5 +1,6 @@
 """Idempotent public-price ingestion, scoring, and benchmark evaluation."""
 from datetime import date, datetime
+from pathlib import Path
 
 import pandas as pd
 import yfinance as yf
@@ -32,6 +33,9 @@ def initialise_reference_data(session) -> None:
 
 def fetch_history(symbol: str, period_start: str | None = None) -> pd.DataFrame:
     ticker = CASE_TICKERS.get(symbol, f"{symbol}.NS")
+    local_bhavcopies = Path("data/bhavcopy/bse_case_history.csv")
+    if symbol in CASE_TICKERS and local_bhavcopies.exists():
+        return load_local_bhavcopies("data/bhavcopy", symbol)
     try:
         data = yf.Ticker(ticker).history(start=period_start or settings.data_start, auto_adjust=False, actions=True)
     except Exception:
@@ -116,6 +120,20 @@ def run_pipeline(symbols: list[str] | None = None) -> dict:
         for stock in stocks:
             try:
                 frame = fetch_history(stock.symbol)
+                if stock.symbol in CASE_TICKERS and not frame.empty:
+                    observed = set(frame["date"])
+                    first, last = min(observed), max(observed)
+                    market_dates = session.scalars(select(PriceHistory.date).where(
+                        PriceHistory.symbol == "VEDL", PriceHistory.date >= first, PriceHistory.date <= last
+                    )).all()
+                    all_dates = sorted(observed.union(market_dates))
+                    panel = frame.set_index("date").reindex(all_dates)
+                    panel["close"] = panel["close"].ffill()
+                    for column in ("open", "high", "low"):
+                        panel[column] = panel[column].fillna(panel["close"])
+                    panel["adjusted_close"] = panel["adjusted_close"].fillna(panel["close"])
+                    panel["volume"] = panel["volume"].fillna(0)
+                    frame = panel.reset_index(names="date")
                 upsert_history(session, stock.symbol, frame)
                 upsert_corporate_actions(session, stock.symbol, frame)
                 price_rows = session.scalars(select(PriceHistory).where(PriceHistory.symbol == stock.symbol).order_by(PriceHistory.date)).all()
@@ -125,7 +143,8 @@ def run_pipeline(symbols: list[str] | None = None) -> dict:
                                         "close": p.adjusted_close, "volume": p.volume} for p in price_rows])
                 if len(market) >= settings.min_history + 60:
                     features = build_features(market, settings.min_history)
-                    scored = score_walk_forward(features, settings.model_seed, settings.min_history)
+                    scored = score_walk_forward(features, settings.model_seed, settings.min_history,
+                                                embargo=settings.model_embargo)
                     for item in scored.to_dict("records"):
                         scored_date = pd.Timestamp(item["date"]).date()
                         obj = session.scalar(select(AnomalyScore).where(AnomalyScore.symbol == stock.symbol, AnomalyScore.date == scored_date, AnomalyScore.model_version == MODEL_VERSION))
