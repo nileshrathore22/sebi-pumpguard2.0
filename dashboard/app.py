@@ -98,18 +98,27 @@ with tab_models:
         case_results = get("/cases")
         st.subheader("Benchmark comparison")
         st.info(case_results["reason"])
-        st.dataframe(pd.DataFrame([
-            {"model": "Walk-forward Isolation Forest", "precision": "Not available", "recall": "Not available", "F1": "Not available", "Wilson interval": "Not available", "false alarms / 1,000": "Not available"},
-            {"model": "Rule-based composite", "precision": "Not available", "recall": "Not available", "F1": "Not available", "Wilson interval": "Not available", "false alarms / 1,000": "Not available"},
-            {"model": "Logistic regression baseline", "precision": "Not estimable", "recall": "Not estimable", "F1": "Not estimable", "Wilson interval": "Not estimable", "false alarms / 1,000": "Not estimable"},
-        ]), hide_index=True, use_container_width=True)
+        evaluation = get("/case-evaluation")
+        metrics = evaluation["primary_metrics"]
+        variants = [
+            ("Isolation Forest · 99 cutoff · 21-session embargo", metrics["isolation_forest_at_fixed_score_99"]),
+            ("Rule composite · 3 of 4", metrics["rule_composite_at_fixed_score_3_of_4"]),
+            ("Isolation Forest · 95 cutoff · exploratory", metrics["isolation_forest_at_fixed_score_95_exploratory"]),
+        ]
+        rows = []
+        for name, result in variants:
+            rows.append({"model": name, "precision": f"{result['precision']:.1%}", "recall": f"{result['recall']:.1%}",
+                "F1": f"{result['f1']:.3f}", "TP / FP / FN": f"{result['tp_stock_days']} / {result['fp_stock_days']} / {result['fn_stock_days']}",
+                "non-window flags / 1k calendar days": f"{result['non_window_flags_per_1000_calendar_stock_days']:.2f}"})
+        st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+        st.warning("Provisional replay: positives are report event-window sessions; negatives are same-stock off-window sessions. Missing sessions are imputed as zero-volume calendar days. Matched controls and complete corporate-action review are not available.")
     except requests.RequestException as exc:
         st.error(f"Could not load the surveillance summary: {exc}")
 
 with tab_admin:
     st.subheader("Data pipeline and evaluation")
     st.write("Price series are refreshed by the scheduled worker. Model fitting happens in that worker, never on a dashboard request.")
-    st.write("Evaluation metrics stay disabled until case labels, source orders, matched controls, and corporate-action reconciliation are verified.")
+    st.write("The offline case replay is available for research. Its labels and negative-day assumptions remain provisional until source orders, matched controls, and corporate actions are reviewed.")
     st.code("POST /admin/ingest  (X-Admin-Key required)\nPOST /evaluate/backtest  (X-Admin-Key required)", language="http")
     try:
         st.json(get("/health"))

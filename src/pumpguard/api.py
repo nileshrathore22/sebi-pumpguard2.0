@@ -1,5 +1,7 @@
 from contextlib import asynccontextmanager
 from datetime import date
+import json
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from redis import Redis
@@ -8,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from pumpguard.config import settings
 from pumpguard.db import Base, engine, get_db
+from pumpguard.detector import MODEL_VERSION
 from pumpguard.explanation import explain
 from pumpguard.models import Alert, AnomalyScore, PipelineRun, PriceHistory, SebiCase, Stock
 from pumpguard.pipeline import evaluate_cases, initialise_reference_data, run_pipeline, synchronize_alerts
@@ -24,6 +27,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="PumpGuard API", version="0.1.0", description="Auditable market anomaly research signals; not advice or accusations.", lifespan=lifespan)
+CASE_EVALUATION_PATH = Path(__file__).resolve().parents[2] / "docs" / "case_evaluation.json"
 
 
 def cache_client():
@@ -61,7 +65,8 @@ def latest_score(symbol: str, db: Session = Depends(get_db)):
         except Exception:
             pass
     stock = db.get(Stock, symbol.upper())
-    score = db.scalar(select(AnomalyScore).where(AnomalyScore.symbol == symbol.upper()).order_by(AnomalyScore.date.desc()).limit(1))
+    score = db.scalar(select(AnomalyScore).where(AnomalyScore.symbol == symbol.upper(),
+        AnomalyScore.model_version == MODEL_VERSION).order_by(AnomalyScore.date.desc()).limit(1))
     if stock is None:
         raise HTTPException(404, "Unknown stock symbol")
     if score is None:
@@ -91,7 +96,8 @@ def history(symbol: str, start: date | None = None, end: date | None = None, db:
     if end:
         query = query.where(PriceHistory.date <= end)
     rows = db.scalars(query.order_by(PriceHistory.date)).all()
-    score_rows = db.scalars(select(AnomalyScore).where(AnomalyScore.symbol == symbol.upper()).order_by(AnomalyScore.date)).all()
+    score_rows = db.scalars(select(AnomalyScore).where(AnomalyScore.symbol == symbol.upper(),
+        AnomalyScore.model_version == MODEL_VERSION).order_by(AnomalyScore.date)).all()
     scores = {r.date: r.score for r in score_rows}
     return [{"date": r.date.isoformat(), "open": r.open, "high": r.high, "low": r.low,
              "close": r.adjusted_close, "raw_close": r.close, "volume": r.volume,
@@ -103,9 +109,17 @@ def cases(db: Session = Depends(get_db)):
     return evaluate_cases(db)
 
 
+@app.get("/case-evaluation")
+def case_evaluation():
+    """Return the offline case replay with its provisional-label caveats."""
+    if not CASE_EVALUATION_PATH.exists():
+        raise HTTPException(404, "Offline case evaluation has not been generated")
+    return json.loads(CASE_EVALUATION_PATH.read_text(encoding="utf-8"))
+
+
 @app.get("/alerts")
 def alerts(limit: int = Query(100, ge=1, le=500), db: Session = Depends(get_db)):
-    rows = db.scalars(select(Alert).order_by(Alert.date.desc()).limit(limit)).all()
+    rows = db.scalars(select(Alert).where(Alert.model_version == MODEL_VERSION).order_by(Alert.date.desc()).limit(limit)).all()
     return [{"symbol": r.symbol, "date": r.date.isoformat(), "score": r.score,
              "model_version": r.model_version, "explanation": r.explanation,
              "status": r.status} for r in rows]
@@ -116,12 +130,13 @@ def analytics_summary(db: Session = Depends(get_db)):
     threshold = 100 * (1 - settings.alert_rate_budget)
     rows = db.execute(select(Stock.symbol, Stock.name, func.count(AnomalyScore.id),
         func.coalesce(func.sum(case((AnomalyScore.score >= threshold, 1), else_=0)), 0),
-        func.max(AnomalyScore.score)).outerjoin(AnomalyScore, Stock.symbol == AnomalyScore.symbol)
+        func.max(AnomalyScore.score)).outerjoin(AnomalyScore, (Stock.symbol == AnomalyScore.symbol) &
+        (AnomalyScore.model_version == MODEL_VERSION))
         .group_by(Stock.symbol, Stock.name).order_by(Stock.symbol)).all()
     result = []
     for symbol, name, scored, flagged, peak in rows:
         peak_date = db.scalar(select(AnomalyScore.date).where(AnomalyScore.symbol == symbol,
-            AnomalyScore.score == peak).order_by(AnomalyScore.date).limit(1)) if peak is not None else None
+            AnomalyScore.model_version == MODEL_VERSION, AnomalyScore.score == peak).order_by(AnomalyScore.date).limit(1)) if peak is not None else None
         result.append({"symbol": symbol, "name": name, "scored_days": scored, "flagged_days": flagged,
             "flagged_days_per_1000": round(flagged * 1000 / scored, 2) if scored else None,
             "highest_score": peak, "highest_score_date": peak_date.isoformat() if peak_date else None})

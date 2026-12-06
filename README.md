@@ -23,6 +23,7 @@ The first market-data refresh requires internet access. The application continue
 | GET | `/stocks/{symbol}/history` | Price, volume, and stored-score history |
 | GET | `/stocks/{symbol}/score` | Latest score, top factors, grounded explanation, disclaimer |
 | GET | `/cases` | Case coverage and replay metadata |
+| GET | `/case-evaluation` | Offline case metrics with label/data caveats |
 | GET | `/alerts` | Recent stored alerts |
 | POST | `/admin/ingest` | Protected data refresh and scoring run |
 | POST | `/evaluate/backtest` | Protected benchmark availability report |
@@ -36,6 +37,7 @@ The first market-data refresh requires internet access. The application continue
 - PostgreSQL stores OHLCV prices, case references, feature snapshots, scores, and pipeline runs. Redis caches latest score responses with a short TTL and degrades gracefully when unavailable.
 - The LangGraph explanation graph uses an optional OpenAI-compatible model when `OPENAI_API_KEY` is set; otherwise it uses a deterministic template. Every draft passes a number and accusation-word check, with a safe template fallback. The scheduled pipeline uses the template to avoid per-alert model calls.
 - Wilson intervals and precision/recall/F1/false-alarm calculations are available in `pumpguard.evaluation`. `scripts/evaluate_bse_cases.py` reproduces a provisional offline replay from official BSE rows (download with `scripts/fetch_bse_case_history.py`). Its day-level negatives are off-window sessions from the same case stocks because matched controls are unspecified; do not interpret this as matched-control precision. See `docs/CASE_PROVENANCE.md` and `docs/case_evaluation.json` for coverage, imputations, exclusions, and metrics.
+- `scripts/update_project_report.py` refreshes the report tables. Run `scripts/create_report_app_outputs.py` afterwards to replace all report screenshot template boxes with output panels generated from the local database and case-evaluation file.
 - The report lists logistic regression as a weak supervised comparator. It is exposed as an explicit availability check and will not fit on an inadequate number of verified cases.
 - The scheduled worker ingests the ten-stock report universe and three referenced BSE cases. The offline case evaluator uses raw BSE OHLCV and fills absent sessions with carried-forward close and zero volume on the liquid-universe session calendar. Its results are provisional pending full corporate-action and case-label review.
 
