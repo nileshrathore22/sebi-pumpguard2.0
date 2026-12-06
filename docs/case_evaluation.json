@@ -90,7 +90,7 @@
     }
   ],
   "primary_metrics": {
-    "evaluation_unit": "BSE market sessions for the two eligible case stocks; all sessions in each supplied event window are positive, and all other observed sessions in those same stocks are treated as non-event days",
+    "evaluation_unit": "BSE market-session stock-days for the two eligible case stocks; sessions inside each supplied event window are positive and all aligned sessions outside it are negative, including explicitly imputed zero-volume sessions",
     "matched_control_case_precision": "unavailable: the supplied report did not identify matched-control symbols or windows",
     "isolation_forest_at_fixed_score_99": {
       "tp_stock_days": 0,
@@ -109,7 +109,7 @@
       "f1": 0.0,
       "event_days_scored": 39,
       "non_event_stock_days_scored": 1958,
-      "non_window_flags_per_1000_observed_stock_days": 9.19305413687436,
+      "non_window_flags_per_1000_calendar_stock_days": 9.19305413687436,
       "daily_stock_days": 1997
     },
     "rule_composite_at_fixed_score_3_of_4": {
@@ -129,7 +129,7 @@
       "f1": 0.18749999999999997,
       "event_days_scored": 39,
       "non_event_stock_days_scored": 1958,
-      "non_window_flags_per_1000_observed_stock_days": 24.514811031664966,
+      "non_window_flags_per_1000_calendar_stock_days": 24.514811031664966,
       "daily_stock_days": 1997
     },
     "isolation_forest_at_fixed_score_95_exploratory": {
@@ -149,7 +149,7 @@
       "f1": 0.0196078431372549,
       "event_days_scored": 39,
       "non_event_stock_days_scored": 1958,
-      "non_window_flags_per_1000_observed_stock_days": 31.66496424923391,
+      "non_window_flags_per_1000_calendar_stock_days": 31.66496424923391,
       "daily_stock_days": 1997
     },
     "eligible_event_case_recall": {
@@ -180,7 +180,7 @@
       "f1": 0.0,
       "event_days_scored": 39,
       "non_event_stock_days_scored": 1958,
-      "non_window_flags_per_1000_observed_stock_days": 9.19305413687436,
+      "non_window_flags_per_1000_calendar_stock_days": 9.19305413687436,
       "daily_stock_days": 1997
     },
     "no_embargo": {
@@ -200,7 +200,7 @@
       "f1": 0.0,
       "event_days_scored": 39,
       "non_event_stock_days_scored": 2000,
-      "non_window_flags_per_1000_observed_stock_days": 6.5,
+      "non_window_flags_per_1000_calendar_stock_days": 6.5,
       "daily_stock_days": 2039
     }
   },

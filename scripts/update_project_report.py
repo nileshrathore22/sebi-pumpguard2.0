@@ -256,7 +256,7 @@ def main():
             row.cells[3].text = f"{metric['precision']*100:.1f}%"
             row.cells[4].text = f"{metric['precision_wilson_95'][0]*100:.1f}%–{metric['precision_wilson_95'][1]*100:.1f}%"
             row.cells[5].text = f"{metric['f1']:.3f}"
-            row.cells[6].text = f"{metric['non_window_flags_per_1000_observed_stock_days']:.2f}"
+            row.cells[6].text = f"{metric['non_window_flags_per_1000_calendar_stock_days']:.2f}"
 
     # Replace the abstract with the measured implementation state.
     abstract_index = next((i for i, p in enumerate(doc.paragraphs) if p.text.strip() == "ABSTRACT"), None)
@@ -280,7 +280,7 @@ def main():
             paragraphs[abstract_index + 2].text = (f"The two eligible report case windows were replayed against archived official BSE bhavcopy prices with a 21-session walk-forward embargo. "
                 f"Isolation Forest flagged {if21['tp_stock_days']} of {if21['event_days_scored']} event stock-days (recall {if21['recall']*100:.1f}%, "
                 f"precision {if21['precision']*100:.1f}%, F1 {if21['f1']:.3f}) and detected {event_recall['detected_cases']} of {event_recall['eligible_cases']} eligible cases. "
-                f"Off-window flags were {if21['non_window_flags_per_1000_observed_stock_days']:.2f} per 1,000 stock-days. "
+                f"Off-window flags were {if21['non_window_flags_per_1000_calendar_stock_days']:.2f} per 1,000 calendar stock-days. "
                 f"Because matched-control symbols/dates are absent from the supplied report, negatives are same-stock off-window sessions and matched-control precision is unavailable. "
                 f"Sharpline is exploratory due to insufficient pre-event history. Sampled BSE values match figures transcribed in the report; complete order/window adjudication remains pending.")
             if keyword_index > abstract_index + 3:
@@ -310,7 +310,7 @@ def main():
             f"Calculated measures at the 99 cutoff and 21-session embargo: Isolation Forest TP={primary['tp_stock_days']}, FP={primary['fp_stock_days']}, FN={primary['fn_stock_days']}; "
             f"precision {primary['precision']*100:.1f}% (95% Wilson {primary['precision_wilson_95'][0]*100:.1f}–{primary['precision_wilson_95'][1]*100:.1f}), "
             f"recall {primary['recall']*100:.1f}% (95% Wilson {primary['recall_wilson_95'][0]*100:.1f}–{primary['recall_wilson_95'][1]*100:.1f}), F1 {primary['f1']:.3f}; "
-            f"non-window flags {primary['non_window_flags_per_1000_observed_stock_days']:.2f}/1,000 stock-days. "
+            f"non-window flags {primary['non_window_flags_per_1000_calendar_stock_days']:.2f}/1,000 calendar stock-days. "
             f"Rule baseline (3 of 4): TP={rule['tp_stock_days']}, FP={rule['fp_stock_days']}, FN={rule['fn_stock_days']}, precision {rule['precision']*100:.1f}%, "
             f"recall {rule['recall']*100:.1f}%, F1 {rule['f1']:.3f}. Exploratory 95 cutoff: precision {sensitivity['precision']*100:.2f}%, "
             f"recall {sensitivity['recall']*100:.2f}%, F1 {sensitivity['f1']:.3f}. Case replay: {cases_summary}.")

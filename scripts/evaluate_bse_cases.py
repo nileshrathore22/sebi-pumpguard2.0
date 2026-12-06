@@ -39,7 +39,7 @@ def metrics(y_true: pd.Series, y_pred: pd.Series) -> dict:
         "recall": recall, "recall_wilson_95": wilson_interval(tp, positive_days),
         "f1": f1, "event_days_scored": positive_days,
         "non_event_stock_days_scored": noncase_days,
-        "non_window_flags_per_1000_observed_stock_days": fp * 1000 / noncase_days if noncase_days else None,
+        "non_window_flags_per_1000_calendar_stock_days": fp * 1000 / noncase_days if noncase_days else None,
         "daily_stock_days": len(y_true),
     }
 
@@ -146,7 +146,7 @@ def main() -> None:
     if_labels = primary_scores.score >= SCORE_CUTOFF
     rule_labels = primary_scores.rule_score >= RULE_CUTOFF
     primary_metrics = {
-        "evaluation_unit": "BSE market sessions for the two eligible case stocks; all sessions in each supplied event window are positive, and all other observed sessions in those same stocks are treated as non-event days",
+            "evaluation_unit": "BSE market-session stock-days for the two eligible case stocks; sessions inside each supplied event window are positive and all aligned sessions outside it are negative, including explicitly imputed zero-volume sessions",
         "matched_control_case_precision": "unavailable: the supplied report did not identify matched-control symbols or windows",
         "isolation_forest_at_fixed_score_99": metrics(labels, if_labels),
         "rule_composite_at_fixed_score_3_of_4": metrics(labels, rule_labels),
